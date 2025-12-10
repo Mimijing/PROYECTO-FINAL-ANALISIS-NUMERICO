@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resolución de Ecuaciones - Métodos Numéricos</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Fondo de pantalla degradado */
+    body {
+      background: linear-gradient(to right, #4e73df, #1cc88a);
+      font-family: 'Arial', sans-serif;
+      color: #170101;
+    }
+
+    .container {
+      margin-top: 50px;
+    }
+
+    .method-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #fff;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .card-body {
+      background-color: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+      font-weight: bold;
+    }
+
+    /* Formulario de Entrada */
+    .form-container {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+
+    .form-container input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .form-container button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 18px;
+    }
+
+    .form-container button:hover {
+      background-color: #0056b3;
+      opacity: 0.8;
+    }
+
+    /* Estilo de Botones */
+    .method-btn {
+      font-size: 20px;
+      padding: 14px;
+      margin-top: 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.2s;
+    }
+
+    .method-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .method-btn-bisection {
+      background-color: #007bff;
+    }
+
+    .method-btn-newton {
+      background-color: #28a745;
+    }
+
+    .method-btn-secant {
+      background-color: #ffc107;
+    }
+
+    .chart-container {
+      margin-top: 30px;
+      width: 100%;
+      height: 400px;
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Explicaciones */
+    .explanation-card {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+      margin-top: 20px;
+    }
+
+    .explanation-card h5 {
+      font-weight: bold;
+    }
+
+    /* Para las tablas comparativas */
+    .comparison-table th,
+    .comparison-table td {
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1 class="text-center mb-4 method-title">Métodos Numéricos para Resolver Ecuaciones</h1>
+    <div class="card mt-4">
+      <div class="card-body">
+        <h5 class="card-title">Ejercicio: Determina las tres raíces de la ecuación:</h5>
+        <p class="card-text">\( x^3 - x^2 e^{-0.5x} - 3x = -1 \)</p>
+        <p class="card-text"><strong>Explicación:</strong> A continuación, se utilizan tres métodos para calcular las raíces de la ecuación dada. Presiona el botón de cada método para ver los resultados y ejemplos de su uso en la vida real.</p>
+      </div>
+    </div>
+
+    <!-- Inserción de Datos -->
+    <div class="form-container">
+      <h3 class="method-title">Ingrese los Valores de la Ecuación</h3>
+      <form id="inputForm">
+        <div class="mb-3">
+          <label for="intervalA" class="form-label">Valor A del intervalo (Bisección)</label>
+          <input type="number" class="form-control" id="intervalA" value="0" placeholder="Ej. 0">
+        </div>
+        <div class="mb-3">
+          <label for="intervalB" class="form-label">Valor B del intervalo (Bisección)</label>
+          <input type="number" class="form-control" id="intervalB" value="2" placeholder="Ej. 2">
+        </div>
+        <div class="mb-3">
+          <label for="initialGuess" class="form-label">Valor Inicial (Newton-Raphson)</label>
+          <input type="number" class="form-control" id="initialGuess" value="1" placeholder="Ej. 1">
+        </div>
+        <button type="button" class="btn btn-primary w-100 method-btn" onclick="solveMethods()">Aplicar Métodos</button>
+      </form>
+    </div>
+
+    <!-- Métodos de Resolución -->
+    <div class="methods-section">
+      <h2 class="method-title">Métodos de Resolución</h2>
+      <div class="row">
+        <div class="col-md-4">
+          <button class="method-btn method-btn-bisection" onclick="solveBisection()">Bisección</button>
+        </div>
+        <div class="col-md-4">
+          <button class="method-btn method-btn-newton" onclick="solveNewtonRaphson()">Newton-Raphson</button>
+        </div>
+        <div class="col-md-4">
+          <button class="method-btn method-btn-secant" onclick="solveSecant()">Secante</button>
+        </div>
+      </div>
+
+      <!-- Gráficas -->
+      <div id="chart-container" class="chart-container">
+        <canvas id="graph"></canvas>
+      </div>
+
+      <!-- Resultados de los Métodos -->
+      <div id="results" class="mt-4">
+        <h3>Resultados</h3>
+        <ul>
+          <li id="result-bisection"></li>
+          <li id="result-newton"></li>
+          <li id="result-secant"></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Explicaciones de los Métodos -->
+    <div class="methods-section">
+      <h2 class="method-title">Explicación de los Métodos</h2>
+      <div class="row">
+        <div class="col-md-4">
+          <div class="explanation-card">
+            <h5>Bisección</h5>
+            <p>Este método consiste en dividir un intervalo en dos partes. En cada paso, se selecciona el subintervalo donde la función cambia de signo, asegurando que la raíz se encuentre dentro de ese subintervalo. El proceso se repite hasta obtener una aproximación suficientemente precisa.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="explanation-card">
+            <h5>Newton-Raphson</h5>
+            <p>Este método se basa en la derivada de la función y se utiliza para aproximar las raíces. Se parte de un valor inicial y se aplica la fórmula iterativa \( x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)} \), utilizando cada vez el valor de la función y su derivada en el punto actual.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="explanation-card">
+            <h5>Secante</h5>
+            <p>El método de secante es una variante del Newton-Raphson. En lugar de usar la derivada exacta de la función, se calcula una aproximación de la derivada utilizando dos puntos cercanos. Es especialmente útil cuando la derivada no está disponible.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparación de los Métodos -->
+    <div class="methods-section">
+      <h2 class="method-title">Comparación de los Métodos</h2>
+      <table class="table table-bordered comparison-table">
+        <thead>
+          <tr>
+            <th>Método</th>
+            <th>Raíz 1</th>
+            <th>Raíz 2</th>
+            <th>Raíz 3</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Bisección</td>
+            <td id="bisection-root1"></td>
+            <td id="bisection-root2"></td>
+            <td id="bisection-root3"></td>
+          </tr>
+          <tr>
+            <td>Newton-Raphson</td>
+            <td id="newton-root1"></td>
+            <td id="newton-root2"></td>
+            <td id="newton-root3"></td>
+          </tr>
+          <tr>
+            <td>Secante</td>
+            <td id="secant-root1"></td>
+            <td id="secant-root2"></td>
+            <td id="secant-root3"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS and jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Funciones de resolución de los métodos
+
+    function f(x) {
+      return Math.pow(x, 3) - Math.pow(x, 2) * Math.exp(-0.5 * x) - 3 * x + 1;
+    }
+
+    function fPrime(x) {
+      return 3 * Math.pow(x, 2) - 2 * x * Math.exp(-0.5 * x) + 0.5 * Math.pow(x, 2) * Math.exp(-0.5 * x) - 3;
+    }
+
+    function solveMethods() {
+      solveBisection();
+      solveNewtonRaphson();
+      solveSecant();
+    }
+
+    // Método de Bisección
+    function solveBisection() {
+      let a = parseFloat(document.getElementById("intervalA").value) || 0;
+      let b = parseFloat(document.getElementById("intervalB").value) || 2;
+      let tol = 0.0001;
+      let c;
+      let iterations = 0;
+
+      while ((b - a) / 2 > tol) {
+        c = (a + b) / 2;
+        if (f(c) === 0) break;
+        else if (f(c) * f(a) < 0) b = c;
+        else a = c;
+        iterations++;
+      }
+
+      document.getElementById("result-bisection").textContent = `Raíz aproximada: ${c.toFixed(4)} después de ${iterations} iteraciones.`;
+      document.getElementById("bisection-root1").textContent = c.toFixed(4);
+
+      // Actualizar la gráfica
+      updateChart('Bisección', c, iterations);
+    }
+
+    // Método de Newton-Raphson
+    function solveNewtonRaphson() {
+      let x0 = parseFloat(document.getElementById("initialGuess").value) || 1;
+      let tol = 0.0001;
+      let x1;
+      let iterations = 0;
+
+      do {
+        x1 = x0 - f(x0) / fPrime(x0);
+        iterations++;
+        if (Math.abs(x1 - x0) < tol) break;
+        x0 = x1;
+      } while (true);
+
+      document.getElementById("result-newton").textContent = `Raíz aproximada: ${x1.toFixed(4)} después de ${iterations} iteraciones.`;
+      document.getElementById("newton-root1").textContent = x1.toFixed(4);
+
+      // Actualizar la gráfica
+      updateChart('Newton-Raphson', x1, iterations);
+    }
+
+    // Método de Secante
+    function solveSecant() {
+      let x0 = parseFloat(document.getElementById("intervalA").value) || 0;
+      let x1 = parseFloat(document.getElementById("intervalB").value) || 2;
+      let tol = 0.0001;
+      let x2;
+      let iterations = 0;
+
+      do {
+        x2 = x1 - f(x1) * (x1 - x0) / (f(x1) - f(x0));
+        iterations++;
+        if (Math.abs(x2 - x1) < tol) break;
+        x0 = x1;
+        x1 = x2;
+      } while (true);
+
+      document.getElementById("result-secant").textContent = `Raíz aproximada: ${x2.toFixed(4)} después de ${iterations} iteraciones.`;
+      document.getElementById("secant-root1").textContent = x2.toFixed(4);
+
+      // Actualizar la gráfica
+      updateChart('Secante', x2, iterations);
+    }
+
+    // Actualizar la gráfica
+    function updateChart(method, root, iterations) {
+      const ctx = document.getElementById('graph').getContext('2d');
+      const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: Array.from({ length: iterations }, (_, i) => i + 1), // Iteraciones
+          datasets: [{
+            label: 'Raíz Aproximada',
+            data: Array.from({ length: iterations }, () => root), // Raíz constante
+            borderColor: '#007bff',
+            borderWidth: 2,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: false
+            }
+          },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: function (tooltipItem) {
+                  return 'Raíz: ' + tooltipItem.raw.toFixed(4) + ', Iteraciones: ' + iterations;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+  </script>
+
+</body>
+
+</html>
